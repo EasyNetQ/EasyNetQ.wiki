@@ -15,7 +15,7 @@ To give an overview of the sort of things you can do with **EasyNetQ.Client.Mana
 ```csharp
 async Task Main()
 {
-    var initial = new ManagementClient(new Uri("http://localhost"), "guest", "guest");
+    var initial = new ManagementClient(new Uri("http://localhost:15672"), "guest", "guest");
 
     var vhostName = "my_virtual_host";
 
@@ -32,7 +32,7 @@ async Task Main()
     await initial.CreatePermissionAsync(vhost, new PermissionInfo(username));
 
     // now log in again as the new user
-    var management = new ManagementClient(new Uri("http://localhost"), username, password);
+    var management = new ManagementClient(new Uri("http://localhost:15672"), username, password);
 
     // test that everything's OK
     var isAlive = await management.IsAliveAsync(vhostName);
