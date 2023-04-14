@@ -12,39 +12,55 @@ To install **EasyNetQ.Client.Management** use NuGet:
 
 To give an overview of the sort of things you can do with **EasyNetQ.Client.Management**, have a look at this code which walks through a scenario creating a new virtual host, user, some permissions and then creating an exchange, a queue, and binding them together. Finally it publishes a test message to the exchange and checks that it has arrived on the queue:
 
-    var initial = new ManagementClient("http://localhost", "guest", "guest");
+```csharp
+async Task Main()
+{
+    var initial = new ManagementClient(new Uri("http://localhost"), "guest", "guest");
 
-	// first create a new virtual host
-	var vhost = await initial.CreateVhostAsync("my_virtual_host");
+    var vhostName = "my_virtual_host";
 
-	// next create a user for that virutal host
-	var user = await initial.CreateUserAsync(new UserInfo("mike", "topSecret"));
+    // first create a new virtual host
+    await initial.CreateVhostAsync(vhostName);
+    var vhost = await initial.GetVhostAsync(vhostName);
 
-	// give the new user all permissions on the virtual host
-	await initial.CreatePermissionAsync(new PermissionInfo(user, vhost));
+    // next create a user for that virtual host
+    var username = "mike";
+    var password = "topSecret";
+    await initial.CreateUserAsync(UserInfo.ByPassword(username, password));
 
-	// now log in again as the new user
-	var management = new ManagementClient("http://localhost", user.Name, "topSecret");
+    // give the new user all permissions on the virtual host
+    await initial.CreatePermissionAsync(vhost, new PermissionInfo(username));
 
-	// test that everything's OK
-	await management.IsAliveAsync(vhost);
+    // now log in again as the new user
+    var management = new ManagementClient(new Uri("http://localhost"), username, password);
 
-	// create an exchange
-	var exchange = await management.CreateExchangeAsync(new ExchangeInfo("my_exchagne", "direct"), vhost);
+    // test that everything's OK
+    var isAlive = await management.IsAliveAsync(vhostName);
+    Console.WriteLine(isAlive ? "I'm alive!" : "R.I.P.");
 
-	// create a queue
-	var queue = await management.CreateQueueAsync(new QueueInfo("my_queue"), vhost);
+    // create an exchange
+    var exchangeName = "my_exchagne";
+    await management.CreateExchangeAsync(new ExchangeInfo(exchangeName, "direct"), vhost);
+    var exchange = await management.GetExchangeAsync(vhost, exchangeName);
 
-	// bind the exchange to the queue
-	await management.CreateBindingAsync(exchange, queue, new BindingInfo("my_routing_key"));
+    // create a queue
+    var queueName = "my_queue";
+    await management.CreateQueueAsync(new QueueInfo(queueName), vhost);
+    var queue = await management.GetQueueAsync(vhost, queueName);
 
-	// publish a test message
-	await management.PublishAsync(exchange, new PublishInfo("my_routing_key", "Hello World!"));
+    // bind the exchange to the queue
+    var routingKey = "my_routing_key";
+    await management.CreateQueueBindingAsync(exchange, queue, new BindingInfo(routingKey));
 
-	// get any messages on the queue
-	var messages = await management.GetMessagesFromQueueAsync(queue, new GetMessagesCriteria(1, Ackmodes.ack_requeue_false));
+    // publish a test message
+    await management.PublishAsync(exchange, new PublishInfo(routingKey, "Hello World!"));
 
-	foreach (var message in messages)
-	{
-	    Console.Out.WriteLine("message.payload = {0}", message.Payload);
-	}
+    // get any messages on the queue
+    var messages = await management.GetMessagesFromQueueAsync(queue, new GetMessagesFromQueueInfo(1, AckMode.AckRequeueFalse));
+
+    foreach (var message in messages)
+    {
+        Console.Out.WriteLine("message.payload = {0}", message.Payload);
+    }
+}
+```
