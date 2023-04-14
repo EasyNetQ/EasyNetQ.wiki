@@ -26,7 +26,7 @@ async Task Main()
     // next create a user for that virtual host
     var username = "mike";
     var password = "topSecret";
-    await initial.CreateUserAsync(UserInfo.ByPassword(username, password));
+    await initial.CreateUserAsync(UserInfo.ByPassword(username, password).AddTag("administrator"));
 
     // give the new user all permissions on the virtual host
     await initial.CreatePermissionAsync(vhost, new PermissionInfo(username));
@@ -35,11 +35,11 @@ async Task Main()
     var management = new ManagementClient(new Uri("http://localhost:15672"), username, password);
 
     // test that everything's OK
-    var isAlive = await management.IsAliveAsync(vhostName);
+    var isAlive = await management.IsAliveAsync(vhost);
     Console.WriteLine(isAlive ? "I'm alive!" : "R.I.P.");
 
     // create an exchange
-    var exchangeName = "my_exchagne";
+    var exchangeName = "my_exchange";
     await management.CreateExchangeAsync(new ExchangeInfo(exchangeName, "direct"), vhost);
     var exchange = await management.GetExchangeAsync(vhost, exchangeName);
 
@@ -60,7 +60,7 @@ async Task Main()
 
     foreach (var message in messages)
     {
-        Console.Out.WriteLine("message.payload = {0}", message.Payload);
+        Console.WriteLine("message.payload = {0}", message.Payload);
     }
 }
 ```
