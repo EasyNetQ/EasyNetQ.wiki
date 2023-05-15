@@ -21,7 +21,7 @@ The connection string is made up of key/value pairs in the format key=value, eac
 * **product** (e.g. product=My really important service) was introduced in EasyNetQ 0.27.3. default value is the name of the executable which instantiates the bus. The value entered here will show up in the administrative interface for RabbitMQ. 
 * **platform** (e.g. platform=my.fully.qualified.domain.name) was introduced in EasyNetQ 0.27.3. default value is the hostname of the machine running the client process instantiating the bus. The value entered here will show up in the administrative interface for RabbitMQ. 
 * **timeout** (e.g timeout=60) default is 10 seconds. Was introduced in EasyNetQ 0.17. Parsed to type System.UInt16. Range from 0 to 65535. Format is in seconds. For infinite timeout please use 0. Throws System.TimeoutException when value exceeded.
-
+* **ssl=true** Allows enabling ssl in vanilla connection string. This also works with multiple hosts. This was introduced in EasyNetQ 7.5.2.
 To close the connection, simply dispose the bus like this:
 
     bus.Dispose();
