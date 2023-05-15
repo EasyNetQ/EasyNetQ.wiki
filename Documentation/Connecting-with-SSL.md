@@ -44,3 +44,5 @@ If you only specify one host then you can choose to set the SslOptions on the Ho
 You can refer SslOption documentation here [SslOption Class](https://www.rabbitmq.com/releases/rabbitmq-dotnet-client/v3.5.2/rabbitmq-dotnet-client-3.5.2-client-htmldoc/html/type-RabbitMQ.Client.SslOption.html)
 
 You can try to configure and test with official RabbitMQ .NET client and try to run sample first to clarify that all settings are correct as described here [Official RabbitMQ SSL documentation for .NET](https://www.rabbitmq.com/ssl.html#configuring-dotnet) before to put any changes to your project. 
+
+Alternatively you can also use an amps connection string or add the option "ssl=true" to the vanilla connection string (EasyNetQ > 7.5.2)
