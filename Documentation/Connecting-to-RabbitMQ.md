@@ -25,9 +25,9 @@ The connection string is made up of key/value pairs in the format key=value, eac
 
 **Note:**
 ------
-EasyNetQ is known for using the Newtonsoft.Json library as its default JSON serializer. However, starting from .NET Core 3, Newtonsoft.Json has been removed from the application's dependencies. To address this change, you may need to manually add Newtonsoft.Json or utilize the built-in System.Text.Json library. If you prefer to use System.Text.Json, follow these two steps:
+EasyNetQ is known for using the Newtonsoft.Json library as its default JSON serialiser. However, starting from EasyNetQ v7, Newtonsoft.Json has been removed from its dependencies. To address this change, you may need to manually add Newtonsoft.Json or utilize the built-in System.Text.Json library. If you prefer to use System.Text.Json, follow these two steps:
 
-1- Install the EasyNetQ.Serialization.SystemTextJson packege using this command:
+1- Install the EasyNetQ.Serialization.SystemTextJson package using this command:
 ```
  dotnet add package EasyNetQ.Serialization.SystemTextJson
 ```
@@ -37,11 +37,9 @@ EasyNetQ is known for using the Newtonsoft.Json library as its default JSON seri
  PM> Install-Package EasyNetQ.Serialization.SystemTextJson
 ```
 
-2- Initialize your EasyNetQ IBus using the code below, adhering to .NET's built-in Dependency Injection (DI):
+2- Initialise your EasyNetQ using the code below, adhering to .NET's built-in Dependency Injection (DI):
 ```
-services.AddSingleton<IBus>(
-    provider => RabbitHutch.CreateBus(busSetting.ToString(), 
-    register => register.EnableSystemTextJson()));
+RabbitHutch.CreateBus("host=localhost", s => s.EnableSystemTextJson());
 ```
 By adding the EasyNetQ.Serialization.SystemTextJson package and enabling the System.Text.Json serializer through the IBus initialization code, you can seamlessly transition to using System.Text.Json while maintaining EasyNetQ's capabilities in your .NET Core application.
 
