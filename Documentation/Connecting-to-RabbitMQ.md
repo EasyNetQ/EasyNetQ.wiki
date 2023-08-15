@@ -23,6 +23,29 @@ The connection string is made up of key/value pairs in the format key=value, eac
 * **timeout** (e.g timeout=60) default is 10 seconds. Was introduced in EasyNetQ 0.17. Parsed to type System.UInt16. Range from 0 to 65535. Format is in seconds. For infinite timeout please use 0. Throws System.TimeoutException when value exceeded.
 * **ssl=true** Allows enabling ssl in vanilla connection string. This also works with multiple hosts. This was introduced in EasyNetQ 7.5.2.
 
+**Note:**
+------
+EasyNetQ is known for using the Newtonsoft.Json library as its default JSON serializer. However, starting from .NET Core 3, Newtonsoft.Json has been removed from the application's dependencies. To address this change, you may need to manually add Newtonsoft.Json or utilize the built-in System.Text.Json library. If you prefer to use System.Text.Json, follow these two steps:
+
+1- Install the EasyNetQ.Serialization.SystemTextJson packege using this command:
+```
+ dotnet add package EasyNetQ.Serialization.SystemTextJson
+```
+
+**Or**
+```
+ PM> Install-Package EasyNetQ.Serialization.SystemTextJson
+```
+
+2- Initialize your EasyNetQ IBus using the code below, adhering to .NET's built-in Dependency Injection (DI):
+```
+services.AddSingleton<IBus>(
+    provider => RabbitHutch.CreateBus(busSetting.ToString(), 
+    register => register.EnableSystemTextJson()));
+```
+By adding the EasyNetQ.Serialization.SystemTextJson package and enabling the System.Text.Json serializer through the IBus initialization code, you can seamlessly transition to using System.Text.Json while maintaining EasyNetQ's capabilities in your .NET Core application.
+
+------
 To close the connection, simply dispose the bus like this:
 
     bus.Dispose();
