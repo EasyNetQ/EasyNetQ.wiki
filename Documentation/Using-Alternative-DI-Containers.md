@@ -1,4 +1,4 @@
-Per v8:
+From v8 and higher:
 EasyNetQ uses the default Microsoft abstractions for dependency resolution, so any container implementing those abstractions should work.
 
 ```c#
