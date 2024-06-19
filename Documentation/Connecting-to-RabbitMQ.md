@@ -83,15 +83,15 @@ EasyNetQ is known for using the Newtonsoft.Json library as its default JSON seri
 ```
 
 2- Initialise your EasyNetQ using the code below, adhering to .NET's built-in Dependency Injection (DI):
-```
+```C#
 RabbitHutch.CreateBus("host=localhost", s => s.EnableSystemTextJson());
 ```
 By adding the EasyNetQ.Serialization.SystemTextJson package and enabling the System.Text.Json serializer through the IBus initialization code, you can seamlessly transition to using System.Text.Json while maintaining EasyNetQ's capabilities in your .NET Core application.
 
 To close the connection, simply dispose the bus like this:
-
+```C#
     bus.Dispose();
-
+```
 This will close the connection, channels, consumers and all other resources used by EasyNetQ.
 
 ------
