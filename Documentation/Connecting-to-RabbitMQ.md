@@ -5,15 +5,12 @@ Talking to a message broker such as RabbitMQ is a little different because the c
 **Standard practice is to create a single IBus instance for the lifetime of your application. Dispose it when your application closes.**
 
 A lazy connection to a RabbitMQ server is represented by an IBus interface. Most EasyNetQ operations are methods on IBus. 
-### Important update
+
+**Important update**
+------
 With the release of EasyNetQ v8, creating an IBus instance(connect to a RabbitMQ broker) has changed.
 
-To create an IBus instance in v7...
-```C#
-    var bus = RabbitHutch.CreateBus("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret");
-```
-
-To create an IBus instance in v8...
+Creating an IBus instance leverages Dependency Injection (DI) in v8...
 ```C#
     var serviceCollection = new ServiceCollection();
     serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
@@ -23,7 +20,38 @@ To create an IBus instance in v8...
     var bus = provider.GetRequiredService<IBus>();
 ```
 
-The connection string is made up of key/value pairs in the format key=value, each one separated by a semicolon (;). The only required field is 'host'.
+**Explanation**
+1. Service Collection: An instance of ServiceCollection is created.
+```c#
+    var serviceCollection = new ServiceCollection();
+```
+
+2. AddEasyNetQ: EasyNetQ services are added to the service collection using the connection string.
+```c#
+    serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
+                     .UseSystemTextJson();
+```
+* AddEasyNetQ: Registers EasyNetQ services.
+* UseSystemTextJson(): Configures EasyNetQ to use System.Text.Json for message serialization.
+
+3. Build Service Provider: The service provider is built from the service collection.
+```c#
+    using var provider = serviceCollection.BuildServiceProvider();
+```
+* using var: Ensures that the ServiceProvider instance is disposed of correctly when it goes out of scope and handles disposal whenever an error or exception occurs within the using block.
+
+4. Retrieve IBus Instance: The IBus instance is retrieved from the service provider.
+```c#
+    var bus = provider.GetRequiredService<IBus>();
+```
+------
+
+To create an IBus instance in v7...
+```C#
+    var bus = RabbitHutch.CreateBus("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret");
+```
+
+For both v7 and v8, the connection string is made up of key/value pairs in the format key=value, each one separated by a semicolon (;). The only required field is 'host'.
 
 The possible connection string values are:
 
@@ -40,7 +68,7 @@ The possible connection string values are:
 * **timeout** (e.g timeout=60) default is 10 seconds. Was introduced in EasyNetQ 0.17. Parsed to type System.UInt16. Range from 0 to 65535. Format is in seconds. For infinite timeout please use 0. Throws System.TimeoutException when value exceeded.
 * **ssl=true** Allows enabling ssl in vanilla connection string. This also works with multiple hosts. This was introduced in EasyNetQ 7.5.2.
 
-**Note:**
+**Note: EasyNetQ v7**
 ------
 EasyNetQ is known for using the Newtonsoft.Json library as its default JSON serialiser. However, starting from EasyNetQ v7, Newtonsoft.Json has been removed from its dependencies. To address this change, you may need to manually add Newtonsoft.Json or utilize the built-in System.Text.Json library. If you prefer to use System.Text.Json, follow these two steps:
 
@@ -60,9 +88,31 @@ RabbitHutch.CreateBus("host=localhost", s => s.EnableSystemTextJson());
 ```
 By adding the EasyNetQ.Serialization.SystemTextJson package and enabling the System.Text.Json serializer through the IBus initialization code, you can seamlessly transition to using System.Text.Json while maintaining EasyNetQ's capabilities in your .NET Core application.
 
-------
 To close the connection, simply dispose the bus like this:
 
     bus.Dispose();
 
 This will close the connection, channels, consumers and all other resources used by EasyNetQ.
+
+------
+
+**Note: EasyNetQ v8**
+------
+In EasyNetQ v8, Newtonsoft.Json is no longer a dependency, and System.Text.Json serialization is enabled by default when configuring EasyNetQ through Dependency Injection (DI).
+
+**Closing the Connection:**
+
+To close the connection and release resources used by EasyNetQ, simply utilize the using keyword when creating your ServiceProvider. This approach automatically disposes of resources once they are no longer needed, ensuring proper cleanup even if errors or exceptions occur within the using block.
+
+**Example:**
+```C#
+    var serviceCollection = new ServiceCollection();
+    serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
+                     .UseSystemTextJson();
+
+    using var provider = serviceCollection.BuildServiceProvider();
+    // Use IBus instance obtained from provider as needed
+
+    // No explicit call to bus.Dispose() is necessary in EasyNetQ v8
+```
+------
