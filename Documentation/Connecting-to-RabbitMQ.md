@@ -4,11 +4,28 @@ Talking to a message broker such as RabbitMQ is a little different because the c
 
 **Standard practice is to create a single IBus instance for the lifetime of your application. Dispose it when your application closes.**
 
-A lazy connection to a RabbitMQ server is represented by an IBus interface. Most EasyNetQ operations are methods on IBus. You create an IBus instance like this:
+A lazy connection to a RabbitMQ server is represented by an IBus interface. Most EasyNetQ operations are methods on IBus. 
+### Important update
+With the release of EasyNetQ v8, creating an IBus instance(connect to a RabbitMQ broker) has changed.
 
-    var bus = RabbitHutch.CreateBus(“host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret”);
+To create an IBus instance in v7...
+```C#
+    var bus = RabbitHutch.CreateBus("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret");
+```
 
-The connection string is made up of key/value pairs in the format key=value, each one separated by a semicolon (;). The only required field is 'host'. The possible connection string values are:
+To create an IBus instance in v8...
+```C#
+    var serviceCollection = new ServiceCollection();
+    serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
+                     .UseSystemTextJson();
+
+    using var provider = serviceCollection.BuildServiceProvider();
+    var bus = provider.GetRequiredService<IBus>();
+```
+
+The connection string is made up of key/value pairs in the format key=value, each one separated by a semicolon (;). The only required field is 'host'.
+
+The possible connection string values are:
 
 * **host** (e.g. host=localhost or host=192.168.2.56 or host=myhost.mydomain.com) this field is required. To specify the port you want to connect to, you can use the standard format host:port (e.g. host=myhost.com:5673). If you omit the port number, the default AMQP port is used (5672). To connect to a RabbitMQ cluster, specify each cluster node separated by commas (e.g. host=myhost1.com,myhost2.com,myhost3.com). See [[Cluster Support]] for more details.
 * **virtualHost** (e.g. virtualHost=myVirtualHost) default is the default virtual host '/'
