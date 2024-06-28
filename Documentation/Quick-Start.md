@@ -1,13 +1,10 @@
 Welcome to EasyNetQ. This guide shows you how to get up and running with EasyNetQ in about 10 minutes.
 
-You can find the code for this Quick Start on GitHub here: https://github.com/mikehadlow/EasyNetQTest
+You can find the code for this Quick Start on GitHub here: https://github.com/EasyNetQ/Samples
 
-EasyNetQ is a simple to use client API for RabbitMQ. So first install RabbitMQ:
-
-1. Install Erlang: https://www.erlang.org/downloads
-2. Install the RabbitMQ server: http://www.rabbitmq.com/download.html
-3. You'll probably want to enable the RabbitMQ management API too: http://www.rabbitmq.com/management.html
-  Note: This requires System Restart here sometimes
+```bash
+docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+```
 
 Now you should be able to navigate to the RabbitMQ management URL:
 
