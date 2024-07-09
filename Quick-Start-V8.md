@@ -1,36 +1,45 @@
+# EasyNetQ Quick Start Guide
+
 Welcome to EasyNetQ. This guide shows you how to get up and running with EasyNetQ in about 10 minutes.
 
-You can find the code for this  on GitHub here: https://github.com/EasyNetQ/Samples
+You can find the code for this Quick Start on GitHub here: [EasyNetQ Samples](https://github.com/EasyNetQ/Samples).
 
-```bash
-docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-```
+EasyNetQ is a simple-to-use client API for RabbitMQ.
 
-Now you should be able to navigate to the RabbitMQ management URL:
+## Setup
 
+1. **Run RabbitMQ Docker Container:**
+
+    ```bash
+    docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
+    ```
+
+2. **Navigate to RabbitMQ Management URL:**
+
+    ```
     http://localhost:15672/
+    ```
 
-![RabbitMQ management UI](images/RabbitMQ_Management.png)
+    ![RabbitMQ management UI](images/RabbitMQ_Management.png)
 
-Next open your preferred IDE or code editor and create a new solution named EasyNetQTest with three C# projects:
+## Create Solution and Projects
 
-    Messages   (Class Library)
-    Publisher  (Console Application)
-    Subscriber (Console Application)
+1. **Create a new solution named `EasyNetQTest` with three C# projects:**
 
-Open the terminal and install EasyNetQ in both the Publisher and Subscriber projects by typing:
+    - `Messages` (Class Library)
+    - `Publisher` (Console Application)
+    - `Subscriber` (Console Application)
 
+2. **Install EasyNetQ:**
+
+    ```bash
     dotnet add Publisher package EasyNetQ 
     dotnet add Subscriber package EasyNetQ
+    ```
 
-Then install EasyNetQ.Serialization.SystemTextJson in both the Publisher and Subscriber projects by typing:
+3. **Create `TextMessage.cs` in `Messages` project:**
 
-    dotnet add Subscriber package EasyNetQ.Serialization.SystemTextJson
-    dotnet add Publisher package EasyNetQ.Serialization.SystemTextJson
-
-In the Messages project create a new class TextMessage.cs:
-
-```c#
+    ```csharp
     namespace Messages
     {
         public class TextMessage
@@ -38,81 +47,157 @@ In the Messages project create a new class TextMessage.cs:
             public string Text { get; set; } 
         }
     }
-```
+    ```
 
-Add a reference to the Messages project to both the Publisher and Subscriber projects.
+4. **Add reference to `Messages` project in both `Publisher` and `Subscriber` projects.**
 
-Your solution should look like this:
+    Your solution should look like this:
 
-![Solution explorer](images/Quick-start-solution-explorer.png)
+    ![Solution explorer](images/Quick-start-solution-explorer.png)
 
-Open the Program.cs class in the Publisher project and type in the following code:
+## Implementing Publisher and Subscriber Programs
 
-```c#
-using EasyNetQ;
-using Messages;
-using Microsoft.Extensions.DependencyInjection;
+### In V8
 
-namespace Publisher;
+1. **Publisher Program:**
 
-class Program
-{
-    static void Main(string[] args)
+    ```csharp
+    using EasyNetQ;
+    using Messages;
+    using Microsoft.Extensions.DependencyInjection;
+
+    namespace Publisher;
+
+    class Program
     {
-        var serviceCollection = new ServiceCollection();
-        serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
-
-        using var provider = serviceCollection.BuildServiceProvider();
-        var bus = provider.GetRequiredService<IBus>();
-
-        var input = String.Empty;
-        Console.WriteLine("Enter a message. 'Quit' to quit.");
-        while ((input = Console.ReadLine()) != "Quit")
+        static void Main(string[] args)
         {
-            bus.PubSub.Publish(new TextMessage { Text = input });
-            Console.WriteLine("Message published!");
+            var serviceCollection = new ServiceCollection();
+            serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
+
+            using var provider = serviceCollection.BuildServiceProvider();
+            var bus = provider.GetRequiredService<IBus>();
+
+            var input = String.Empty;
+            Console.WriteLine("Enter a message. 'Quit' to quit.");
+            while ((input = Console.ReadLine()) != "Quit")
+            {
+                bus.PubSub.Publish(new TextMessage { Text = input });
+                Console.WriteLine("Message published!");
+            }
         }
     }
-}
-```
+    ```
 
-Open the other Program.cs class in the Subscriber project and type this code:
+2. **Subscriber Program:**
 
-```c#
-using EasyNetQ;
-using Messages;
-using Microsoft.Extensions.DependencyInjection;
+    ```csharp
+    using EasyNetQ;
+    using Messages;
+    using Microsoft.Extensions.DependencyInjection;
 
-namespace Subscriber;
+    namespace Subscriber;
 
-class Program
-{
-    static void Main(string[] args)
+    class Program
     {
-        var serviceCollection = new ServiceCollection();
-        serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
+        static void Main(string[] args)
+        {
+            var serviceCollection = new ServiceCollection();
+            serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
 
-        using var provider = serviceCollection.BuildServiceProvider();
-        var bus = provider.GetRequiredService<IBus>();
+            using var provider = serviceCollection.BuildServiceProvider();
+            var bus = provider.GetRequiredService<IBus>();
 
-        bus.PubSub.Subscribe<TextMessage>("test", HandleTextMessage);
-        Console.WriteLine("Listening for messages. Hit <return> to quit.");
-        Console.ReadLine();
+            bus.PubSub.Subscribe<TextMessage>("test", HandleTextMessage);
+            Console.WriteLine("Listening for messages. Hit <return> to quit.");
+            Console.ReadLine();
+        }
+
+        static void HandleTextMessage(TextMessage textMessage)
+        {
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine("Got message: {0}", textMessage.Text);
+            Console.ResetColor();
+        }
     }
+    ```
 
-    static void HandleTextMessage(TextMessage textMessage)
+### In V7
+
+1. **Publisher Program:**
+
+    ```csharp
+    using System;
+    using EasyNetQ;
+    using Messages;
+
+    namespace Publisher 
     {
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine("Got message: {0}", textMessage.Text);
-        Console.ResetColor();
+        class Program 
+        {
+            static void Main(string[] args) 
+            {
+                using (var bus = RabbitHutch.CreateBus("host=localhost")) 
+                {
+                    var input = String.Empty;
+                    Console.WriteLine("Enter a message. 'Quit' to quit.");
+                    while ((input = Console.ReadLine()) != "Quit") 
+                    {
+                        bus.PubSub.Publish(new TextMessage { Text = input });
+                        Console.WriteLine("Message published!");
+                    }
+                }
+            }
+        }
     }
-}
-```
+    ```
 
-Now right click on the Subscriber project and select 'Set As StartUp project', then hit Ctrl-F5 (start without debugging) to launch the Subscriber console application. Repeat the same steps with the Publish project.
+2. **Subscriber Program:**
 
-You should now have two console applications running with a lot of debugging information showing that EasyNetQ has successfully connected to your RabbitMQ server. Now type some messages into the publisher console application. You should see the Subscriber application report that it has received them.
+    ```csharp
+    using System;
+    using EasyNetQ;
+    using Messages;
 
-![Publisher](images/Quick-start-publisher.png)
+    namespace Subscriber 
+    {
+        class Program 
+        {
+            static void Main(string[] args) 
+            {
+                using (var bus = RabbitHutch.CreateBus("host=localhost")) 
+                {
+                    bus.PubSub.Subscribe<TextMessage>("test", HandleTextMessage);
+                    Console.WriteLine("Listening for messages. Hit <return> to quit.");
+                    Console.ReadLine();
+                }
+            }
 
-![Subscriber](images/Quick-start-subscriber.png)
+            static void HandleTextMessage(TextMessage textMessage) 
+            {
+                Console.ForegroundColor = ConsoleColor.Red;
+                Console.WriteLine("Got message: {0}", textMessage.Text);
+                Console.ResetColor();
+            }
+        }
+    }
+    ```
+
+## Running the Applications
+
+1. **Set Subscriber as Startup Project and Start without Debugging:**
+
+    - Right-click on the Subscriber project
+    - Select 'Set As StartUp project'
+    - Press `Ctrl-F5`
+
+2. **Repeat for Publisher Project.**
+
+    You should now have two console applications running with debugging information showing EasyNetQ has connected to RabbitMQ.
+
+    - Type messages into the publisher console application.
+    - The subscriber application should report receiving them.
+
+    ![Publisher](images/Quick-start-publisher.png)
+
+    ![Subscriber](images/Quick-start-subscriber.png)
