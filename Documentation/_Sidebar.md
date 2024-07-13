@@ -7,6 +7,7 @@
 1. [[Connecting to RabbitMQ]]
 1. [[Connecting with SSL]]
 1. [[Logging]]
+1. [[Logging v8.x]]
 1. [[Publish]]
 1. [[Subscribe]]
 1. [[Request Response]]
