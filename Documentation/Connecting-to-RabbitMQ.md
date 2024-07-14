@@ -1,6 +1,6 @@
-If you are used to handling connections to a relational database like SQL Server, you might find the way EasyNetQ handles connections a little odd. Communication with a relational database is always initiated by the client. The client opens a connection, issues a SQL command, processes the results if necessary, and then closes the connection. The general advice is that you should hold an open connection for as little time as possible and leave connection pooling to the API. 
+If you are used to handling connections to a relational database like SQL Server, you might find the way EasyNetQ handles connections a little odd. Communication with a relational database is always initiated by the client. The client opens a connection, issues an SQL command, processes the results if necessary, and then closes the connection. The general advice is that you should hold an open connection for as little time as possible and leave the connection pooling to the API. 
 
-Talking to a message broker such as RabbitMQ is a little different because the connection tends to last the lifetime of the application. Typically you will open a connection, create a subscription and then wait for any messages to arrive on the open connection. EasyNetQ does not assume that the broker will be available at all times. Instead it employs a lazy connection approach, polling the given endpoint on a background thread until it can connect. If the server disconnects for any reason (maybe a network fault, maybe the RabbitMQ server itself has been bounced), EasyNetQ will revert to polling the endpoint until it can reconnect.
+Talking to a message broker such as RabbitMQ is a little different because the connection tends to last the lifetime of the application. Typically you will open a connection, create a subscription, and then wait for any messages to arrive on the open connection. EasyNetQ does not assume that the broker will be available at all times. Instead, it employs a lazy connection approach, polling the given endpoint on a background thread until it can connect. If the server disconnects for any reason (maybe a network fault, maybe the RabbitMQ server itself has been bounced), EasyNetQ will revert to polling the endpoint until it can reconnect.
 
 **Standard practice is to create a single IBus instance for the lifetime of your application. Dispose it when your application closes.**
 
@@ -10,45 +10,51 @@ A lazy connection to a RabbitMQ server is represented by an IBus interface. Most
 ------
 With the release of EasyNetQ v8, creating an IBus instance(connect to a RabbitMQ broker) has changed.
 
-Creating an IBus instance leverages Dependency Injection (DI) in v8...
-```C#
-    var serviceCollection = new ServiceCollection();
-    serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
-                     .UseSystemTextJson();
+**Creating an IBus instance leverages Dependency Injection (DI) in v8.x:**
 
-    using var provider = serviceCollection.BuildServiceProvider();
-    var bus = provider.GetRequiredService<IBus>();
+```csharp
+var serviceCollection = new ServiceCollection();
+serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
+                 .UseSystemTextJson();
+
+using var provider = serviceCollection.BuildServiceProvider();
+var bus = provider.GetRequiredService<IBus>();
 ```
 
 **Explanation**
 1. Service Collection: An instance of ServiceCollection is created.
-```c#
+
+    ```csharp
     var serviceCollection = new ServiceCollection();
-```
+    ```
 
 2. AddEasyNetQ: EasyNetQ services are added to the service collection using the connection string.
-```c#
+
+    ```csharp
     serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
                      .UseSystemTextJson();
-```
+    ```
 * AddEasyNetQ: Registers EasyNetQ services.
 * UseSystemTextJson(): Configures EasyNetQ to use System.Text.Json for message serialization.
 
 3. Build Service Provider: The service provider is built from the service collection.
-```c#
+
+    ```csharp
     using var provider = serviceCollection.BuildServiceProvider();
-```
+    ```
 * using var: Ensures that the ServiceProvider instance is disposed of correctly when it goes out of scope and handles disposal whenever an error or exception occurs within the using block.
 
 4. Retrieve IBus Instance: The IBus instance is retrieved from the service provider.
-```c#
+
+    ```csharp
     var bus = provider.GetRequiredService<IBus>();
-```
+    ```
 ------
 
-To create an IBus instance in v7...
-```C#
-    var bus = RabbitHutch.CreateBus("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret");
+**To create an IBus instance in v7.x:**
+
+```csharp
+var bus = RabbitHutch.CreateBus("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret");
 ```
 
 For both v7 and v8, the connection string is made up of key/value pairs in the format key=value, each one separated by a semicolon (;). The only required field is 'host'.
@@ -72,26 +78,31 @@ The possible connection string values are:
 ------
 EasyNetQ is known for using the Newtonsoft.Json library as its default JSON serialiser. However, starting from EasyNetQ v7, Newtonsoft.Json has been removed from its dependencies. To address this change, you may need to manually add Newtonsoft.Json or utilize the built-in System.Text.Json library. If you prefer to use System.Text.Json, follow these two steps:
 
-1- Install the EasyNetQ.Serialization.SystemTextJson package using this command:
-```
- dotnet add package EasyNetQ.Serialization.SystemTextJson
-```
+1. Install the EasyNetQ.Serialization.SystemTextJson package using this command:
 
-**Or**
-```
- PM> Install-Package EasyNetQ.Serialization.SystemTextJson
-```
+    ```bash
+    dotnet add package EasyNetQ.Serialization.SystemTextJson
+    ```
 
-2- Initialise your EasyNetQ using the code below, adhering to .NET's built-in Dependency Injection (DI):
-```C#
-RabbitHutch.CreateBus("host=localhost", s => s.EnableSystemTextJson());
-```
+    **Or**
+
+    ```bash
+    PM> Install-Package EasyNetQ.Serialization.SystemTextJson
+    ```
+
+2. Initialise your EasyNetQ using the code below, adhering to .NET's built-in Dependency Injection (DI):
+
+    ```chsarp
+    RabbitHutch.CreateBus("host=localhost", s => s.EnableSystemTextJson());
+    ```
 By adding the EasyNetQ.Serialization.SystemTextJson package and enabling the System.Text.Json serializer through the IBus initialization code, you can seamlessly transition to using System.Text.Json while maintaining EasyNetQ's capabilities in your .NET Core application.
 
 To close the connection, simply dispose the bus like this:
+
 ```C#
-    bus.Dispose();
+bus.Dispose();
 ```
+
 This will close the connection, channels, consumers and all other resources used by EasyNetQ.
 
 ------
@@ -105,14 +116,16 @@ In EasyNetQ v8, Newtonsoft.Json is no longer a dependency, and System.Text.Json 
 To close the connection and release resources used by EasyNetQ, simply utilize the using keyword when creating your ServiceProvider. This approach automatically disposes of resources once they are no longer needed, ensuring proper cleanup even if errors or exceptions occur within the using block.
 
 **Example:**
-```C#
-    var serviceCollection = new ServiceCollection();
-    serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
-                     .UseSystemTextJson();
 
-    using var provider = serviceCollection.BuildServiceProvider();
-    // Use IBus instance obtained from provider as needed
+```csharp
+var serviceCollection = new ServiceCollection();
+serviceCollection.AddEasyNetQ("host=myServer;virtualHost=myVirtualHost;username=mike;password=topsecret")
+                 .UseSystemTextJson();
 
-    // No explicit call to bus.Dispose() is necessary in EasyNetQ v8
+using var provider = serviceCollection.BuildServiceProvider();
+// Use IBus instance obtained from provider as needed
+
+// No explicit call to bus.Dispose() is necessary in EasyNetQ v8
 ```
+
 ------
