@@ -67,7 +67,7 @@ EasyNetQ is a simple-to-use client API for RabbitMQ.
     using Microsoft.Extensions.DependencyInjection;
 
     var serviceCollection = new ServiceCollection();
-    serviceCollection.AddEasyNetQ("host=rabbitmq;username=guest;password=guest").UseSystemTextJson();
+    serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
 
     using var provider = serviceCollection.BuildServiceProvider();
     var bus = provider.GetRequiredService<IBus>();
@@ -89,7 +89,7 @@ EasyNetQ is a simple-to-use client API for RabbitMQ.
     using Microsoft.Extensions.DependencyInjection;
 
     var serviceCollection = new ServiceCollection();
-    serviceCollection.AddEasyNetQ("host=rabbitmq;username=guest;password=guest").UseSystemTextJson();
+    serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
 
     using var provider = serviceCollection.BuildServiceProvider();
     var bus = provider.GetRequiredService<IBus>();
