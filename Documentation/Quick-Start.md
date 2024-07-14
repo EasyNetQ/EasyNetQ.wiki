@@ -66,26 +66,18 @@ EasyNetQ is a simple-to-use client API for RabbitMQ.
     using Messages;
     using Microsoft.Extensions.DependencyInjection;
 
-    namespace Publisher;
+    var serviceCollection = new ServiceCollection();
+    serviceCollection.AddEasyNetQ("host=rabbitmq;username=guest;password=guest").UseSystemTextJson();
 
-    class Program
+    using var provider = serviceCollection.BuildServiceProvider();
+    var bus = provider.GetRequiredService<IBus>();
+
+    var input = string.Empty;
+    Console.WriteLine("Enter a message. 'Quit' to quit.");
+    while ((input = Console.ReadLine()) != "Quit")
     {
-        static void Main(string[] args)
-        {
-            var serviceCollection = new ServiceCollection();
-            serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
-
-            using var provider = serviceCollection.BuildServiceProvider();
-            var bus = provider.GetRequiredService<IBus>();
-
-            var input = String.Empty;
-            Console.WriteLine("Enter a message. 'Quit' to quit.");
-            while ((input = Console.ReadLine()) != "Quit")
-            {
-                bus.PubSub.Publish(new TextMessage { Text = input });
-                Console.WriteLine("Message published!");
-            }
-        }
+        await bus.PubSub.PublishAsync(new TextMessage { Text = input });
+        Console.WriteLine("Message published!");
     }
     ```
 
@@ -96,29 +88,21 @@ EasyNetQ is a simple-to-use client API for RabbitMQ.
     using Messages;
     using Microsoft.Extensions.DependencyInjection;
 
-    namespace Subscriber;
+    var serviceCollection = new ServiceCollection();
+    serviceCollection.AddEasyNetQ("host=rabbitmq;username=guest;password=guest").UseSystemTextJson();
 
-    class Program
+    using var provider = serviceCollection.BuildServiceProvider();
+    var bus = provider.GetRequiredService<IBus>();
+
+    await bus.PubSub.SubscribeAsync<TextMessage>("test", HandleTextMessage);
+    Console.WriteLine("Listening for messages. Hit <return> to quit.");
+    Console.ReadLine();
+
+    static void HandleTextMessage(TextMessage textMessage)
     {
-        static void Main(string[] args)
-        {
-            var serviceCollection = new ServiceCollection();
-            serviceCollection.AddEasyNetQ("host=localhost").UseSystemTextJson();
-
-            using var provider = serviceCollection.BuildServiceProvider();
-            var bus = provider.GetRequiredService<IBus>();
-
-            bus.PubSub.Subscribe<TextMessage>("test", HandleTextMessage);
-            Console.WriteLine("Listening for messages. Hit <return> to quit.");
-            Console.ReadLine();
-        }
-
-        static void HandleTextMessage(TextMessage textMessage)
-        {
-            Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("Got message: {0}", textMessage.Text);
-            Console.ResetColor();
-        }
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Got message: {0}", textMessage.Text);
+        Console.ResetColor();
     }
     ```
 
@@ -127,27 +111,17 @@ EasyNetQ is a simple-to-use client API for RabbitMQ.
 1. **Publisher Program:**
 
     ```csharp
-    using System;
     using EasyNetQ;
     using Messages;
 
-    namespace Publisher 
+    using (var bus = RabbitHutch.CreateBus("host=localhost"))
     {
-        class Program 
+        var input = string.Empty;
+        Console.WriteLine("Enter a message. 'Quit' to quit.");
+        while ((input = Console.ReadLine()) != "Quit")
         {
-            static void Main(string[] args) 
-            {
-                using (var bus = RabbitHutch.CreateBus("host=localhost")) 
-                {
-                    var input = String.Empty;
-                    Console.WriteLine("Enter a message. 'Quit' to quit.");
-                    while ((input = Console.ReadLine()) != "Quit") 
-                    {
-                        bus.PubSub.Publish(new TextMessage { Text = input });
-                        Console.WriteLine("Message published!");
-                    }
-                }
-            }
+            await bus.PubSub.PublishAsync(new TextMessage { Text = input });
+            Console.WriteLine("Message published!");
         }
     }
     ```
@@ -155,31 +129,21 @@ EasyNetQ is a simple-to-use client API for RabbitMQ.
 2. **Subscriber Program:**
 
     ```csharp
-    using System;
     using EasyNetQ;
     using Messages;
 
-    namespace Subscriber 
+    using (var bus = RabbitHutch.CreateBus("host=localhost"))
     {
-        class Program 
-        {
-            static void Main(string[] args) 
-            {
-                using (var bus = RabbitHutch.CreateBus("host=localhost")) 
-                {
-                    bus.PubSub.Subscribe<TextMessage>("test", HandleTextMessage);
-                    Console.WriteLine("Listening for messages. Hit <return> to quit.");
-                    Console.ReadLine();
-                }
-            }
+        await bus.PubSub.SubscribeAsync<TextMessage>("test", HandleTextMessage);
+        Console.WriteLine("Listening for messages. Hit <return> to quit.");
+        Console.ReadLine();
+    }
 
-            static void HandleTextMessage(TextMessage textMessage) 
-            {
-                Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("Got message: {0}", textMessage.Text);
-                Console.ResetColor();
-            }
-        }
+    static void HandleTextMessage(TextMessage textMessage)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine("Got message: {0}", textMessage.Text);
+        Console.ResetColor();
     }
     ```
 
