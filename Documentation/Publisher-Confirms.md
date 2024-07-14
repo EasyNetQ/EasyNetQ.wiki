@@ -16,7 +16,7 @@ Enable publisher confirms by setting publisherConfirms=true on the connection st
     serviceCollection.AddEasyNetQ("host=localhost;publisherConfirms=true;timeout=10");
 
     using ServiceProvider provider = serviceCollection.BuildServiceProvider();
-    Bus bus = provider.GetRequiredService<IBus>();
+    IBus bus = provider.GetRequiredService<IBus>();
 ```
 
 **For v7.x:**
