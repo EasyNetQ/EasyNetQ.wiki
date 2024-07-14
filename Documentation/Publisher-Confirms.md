@@ -12,40 +12,40 @@ Enable publisher confirms by setting publisherConfirms=true on the connection st
 
 **For v8.x:**
 ```csharp
-    ServiceCollection serviceCollection = new ServiceCollection();
-    serviceCollection.AddEasyNetQ("host=localhost;publisherConfirms=true;timeout=10");
+var serviceCollection = new ServiceCollection();
+serviceCollection.AddEasyNetQ("host=localhost;publisherConfirms=true;timeout=10");
 
-    using ServiceProvider provider = serviceCollection.BuildServiceProvider();
-    IBus bus = provider.GetRequiredService<IBus>();
+using var provider = serviceCollection.BuildServiceProvider();
+var bus = provider.GetRequiredService<IBus>();
 ```
 
 **For v7.x:**
 ```csharp
-    bus = RabbitHutch.CreateBus("host=localhost;publisherConfirms=true;timeout=10");
+bus = RabbitHutch.CreateBus("host=localhost;publisherConfirms=true;timeout=10");
 ```
 
 The synchronous bus.Publish(..) method will wait for the confirmation before returning. A failure to confirm before the timeout period (also configured in the connection string) will cause an exception to be thrown. With the publisher's confirmation; the synchronous publish method will slow down significantly. If performance is a concern, you should consider using the PublishAsync method:
 
 ```csharp
-    await bus.PubSub.PublishAsync(new MyMessage
+await bus.PubSub.PublishAsync(new MyMessage
+    {
+        Text = "Hello World"
+    }).ContinueWith(task =>
         {
-            Text = "Hello World"
-        }).ContinueWith(task =>
+            // This only checks that the task is finished
+            // IsCompleted will be true even for tasks in a faulted state
+            // we use if (task.IsCompleted && !task.IsFaulted) to check for success
+            if (task.IsCompleted) 
             {
-                // This only checks that the task is finished
-                // IsCompleted will be true even for tasks in a faulted state
-                // we use if (task.IsCompleted && !task.IsFaulted) to check for success
-                if (task.IsCompleted) 
-                {
-                    //Console.Out.WriteLine("{0} Completed", count);
-                }
-                if (task.IsFaulted)
-                {
-                    Console.Out.WriteLine("\n\n");
-                    Console.Out.WriteLine(task.Exception);
-                    Console.Out.WriteLine("\n\n");
-                }
-            });
+                //Console.Out.WriteLine("{0} Completed", count);
+            }
+            if (task.IsFaulted)
+            {
+                Console.Out.WriteLine("\n\n");
+                Console.Out.WriteLine(task.Exception);
+                Console.Out.WriteLine("\n\n");
+            }
+        });
 ```
 
 This will return before the confirmation is received. The task will be completed in a faulted state if no confirmation or a NACK confirmation is received.
