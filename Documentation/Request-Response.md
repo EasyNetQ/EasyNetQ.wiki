@@ -32,6 +32,43 @@ Respond takes a single argument, a `Func<TRequest, TResponse>`, that takes a req
 ## Responding Asynchronously
 
 EasyNetQ also provides a RespondAsync method that takes a `Func<TRequest, Task<TResponse>>` delegate. This allows you to execute long-running IO-bound operations without blocking the EasyNetQ subscription handling loop.
+
+For v8.x
+```csharp
+static void Main(string[] args)
+{
+    // create a group of worker objects
+    var workers = new BlockingCollection<MyWorker>();
+    for (int i = 0; i < 10; i++)
+    {
+        workers.Add(new MyWorker());
+    }
+    // create the bus
+    var serviceCollection = new ServiceCollection();
+    serviceCollection.AddEasyNetQ("host=localhost;").UseSystemTextJson();
+
+    using ServiceProvider provider = serviceCollection.BuildServiceProvider();
+    IBus bus = provider.GetRequiredService<IBus>();
+
+    // respond to requests
+    bus.Rpc.RespondAsync<RequestServerTime, ResponseServerTime>(request =>
+        Task.Factory.StartNew(() =>
+        {
+            var worker = workers.Take();
+            try
+            {
+                return worker.Execute(request);
+            }
+            finally
+            {
+                workers.Add(worker);
+            }
+        }));
+    Console.ReadLine();
+}
+```
+
+For v7.x 
 ```c#
     static void Main(string[] args)
         {
@@ -61,6 +98,7 @@ EasyNetQ also provides a RespondAsync method that takes a `Func<TRequest, Task<T
             bus.Dispose();
         }
 ```
+
 ## Example application
 EasyNetQ example showing Request Response and Autosubcriber, wired up using Windsor IOC
 
