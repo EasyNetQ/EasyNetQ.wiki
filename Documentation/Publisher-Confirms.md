@@ -21,7 +21,7 @@ Enable publisher confirms by setting publisherConfirms=true on the connection st
 
 **For v7.x:**
 ```csharp
-    Bus bus = RabbitHutch.CreateBus("host=localhost;publisherConfirms=true;timeout=10");
+    bus = RabbitHutch.CreateBus("host=localhost;publisherConfirms=true;timeout=10");
 ```
 
 The synchronous bus.Publish(..) method will wait for the confirmation before returning. A failure to confirm before the timeout period (also configured in the connection string) will cause an exception to be thrown. With the publisher's confirmation; the synchronous publish method will slow down significantly. If performance is a concern, you should consider using the PublishAsync method:
