@@ -23,7 +23,7 @@ await host.RunAsync();
 Additionally, you can manually configure logging using `Microsoft.Extensions.Logging` with `EasyNetQ` for more control and detailed setup as follows:
 
 ```csharp
-ServiceCollection serviceCollection = new ServiceCollection();
+var serviceCollection = new ServiceCollection();
 serviceCollection.AddLogging(builder => builder.AddConsole());
 serviceCollection.AddEasyNetQ("host=localhost");
 
