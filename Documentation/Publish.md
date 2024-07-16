@@ -7,8 +7,10 @@ To publish with EasyNetQ (assuming you've already created an IBus instance):
 
 Here's the code...
 
-    var message = new MyMessage { Text = "Hello Rabbit" };
-    await bus.PubSub.PublishAsync(message).ConfigureAwait(false);
+```c#
+var message = new MyMessage { Text = "Hello Rabbit" };
+await bus.PubSub.PublishAsync(message).ConfigureAwait(false);
+```
 
 For guaranteed message delivery use [[Publisher Confirms]].
 
