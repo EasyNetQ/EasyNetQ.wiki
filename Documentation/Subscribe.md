@@ -2,7 +2,9 @@ An EasyNetQ subscriber subscribes to a message type (the .NET type of the messag
 
 To subscribe to a message we need to give EasyNetQ an action to perform whenever a message arrives. We do this by passing subscribe a delegate:
 
-    bus.PubSub.Subscribe<MyMessage>("my_subscription_id", msg => Console.WriteLine(msg.Text));
+```c#
+bus.PubSub.Subscribe<MyMessage>("my_subscription_id", msg => Console.WriteLine(msg.Text));
+```
 
 Now every time that an instance of MyMessage is published, RabbitMQ will deliver the message to EasyNetQ, which will call our delegate and print the message’s Text property to the console. Note that the message delivery is only 'acked' once your delegate completes, if it's a long running operation, you will notice that it is marked unacked in the RabbitMQ management UI while the operation is in process. If there is some interruption, such as a power failure or a network interruption the unacked message will remain at the head of the queue. For this reason you should be prepared for multiple copies of the same message to be delivered in some circumstances.
 
@@ -20,36 +22,40 @@ As messages are received from queues subscribed to via EasyNetQ, they are placed
 
 SubscribeAsync allows your subscriber delegate to return a Task immediately and then asynchronously execute long-running IO operations. Once the long-running subscription is complete, simply complete the Task. In the example below we are making a request to a web service using an asynchronous IO operation (DownloadStringTask). When the task completes, we write a line to the console.
 
-    bus.SubscribeAsync<MyMessage>("subscribe_async_test", message => 
-        new WebClient().DownloadStringTask(new Uri("http://localhost:1338/?timeout=500"))
-            .ContinueWith(task => 
-                Console.WriteLine("Received: '{0}', Downloaded: '{1}'", 
-                    message.Text, 
-                    task.Result)));
+```c#
+bus.SubscribeAsync<MyMessage>("subscribe_async_test", message => 
+    new WebClient().DownloadStringTask(new Uri("http://localhost:1338/?timeout=500"))
+        .ContinueWith(task => 
+            Console.WriteLine("Received: '{0}', Downloaded: '{1}'", 
+                message.Text, 
+                task.Result)));
+```
 
 **Note that SubscribeAsync will ack the message once the Task completes. Not when the Task is returned from your handler.**
 
 Another example that will result in an exception being thrown if there is a fault which will then result in the message being placed on the default error queue:
 
-    _bus.SubscribeAsync<MessageType>("Queue_Identifier",
-                message => Task.Factory.StartNew(() =>
+```c#
+_bus.SubscribeAsync<MessageType>("Queue_Identifier",
+            message => Task.Factory.StartNew(() =>
+            {
+                // Perform some actions here
+                // If there is a exception it will result in a task complete but task faulted which
+                // is dealt with below in the continuation
+            }).ContinueWith(task =>
+            {
+                if (task.IsCompleted && !task.IsFaulted)
                 {
-                    // Perform some actions here
-                    // If there is a exception it will result in a task complete but task faulted which
-                    // is dealt with below in the continuation
-                }).ContinueWith(task =>
-                {
-                    if (task.IsCompleted && !task.IsFaulted)
-                    {
-                        // Everything worked out ok
-                    }
-                    else
-                    {                        
-                        // Don't catch this, it is caught further up the hierarchy and results in being sent to the default error queue
-                        // on the broker
-                        throw new EasyNetQException("Message processing exception - look in the default error queue (broker)");
-                    }
-                }));
+                    // Everything worked out ok
+                }
+                else
+                {                        
+                    // Don't catch this, it is caught further up the hierarchy and results in being sent to the default error queue
+                    // on the broker
+                    throw new EasyNetQException("Message processing exception - look in the default error queue (broker)");
+                }
+            }));
+```
 
 ## Cancelling subscriptions
 
@@ -57,12 +63,14 @@ All the subscribe methods return an [ISubscriptionResult](https://github.com/Eas
 
 You can cancel a subscriber at any time by calling Dispose on the `ISubscriptionResult` instance or on its `ConsumerCancellation` property:
 
+```c#
     var subscriptionResult = bus.Subscribe<MyMessage>("sub_id", MyHandler);
 
     ...
 
     subscriptionResult.Dispose();
     // this is equivalent to subscriptionResult.ConsumerCancellation.Dispose();
+````
 
 This will stop EasyNetQ consuming from the queue and close the consumer's channel.
 
