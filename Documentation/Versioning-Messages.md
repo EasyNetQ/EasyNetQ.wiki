@@ -1,4 +1,13 @@
-To enable support for versioned messages you need to ensure the required components are configured. The simplest way to achieve this is:
+To enable support for versioned messages you need to ensure the required components are configured. The simplest way to achieve this is as follows:
+
+* Enable versioned messages in EasyNetQ v8.x:
+
+```csharp
+var serviceCollection = new ServiceCollection();
+serviceCollection.AddEasyNetQ("host=localhost").UseVersionedMessage();
+```
+
+* Enable versioned messages in EasyNetQ v7.x:
 
 ```csharp
 var bus = RabbitHutch.CreateBus( "host=localhost", services => services.EnableMessageVersioning() )
