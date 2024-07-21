@@ -2,37 +2,59 @@ The default behaviour of EasyNetQ, when generating names for queues, is to use m
 `schedulingTest1`.
 
 ## Naming conventions
-You can create your own customized naming conventions, by implementing IConventions or inheriting from the default Conventions, and registering this implementation in the services container:
+You can create your own customized naming conventions, by implementing IConventions or inheriting from the default Conventions, and registering this implementation in the services container as follows:
 
-    public class MyConventions : Conventions
+* Create a custom error queue naming convention:
+```c#
+public class MyConventions : Conventions
+{
+    public MyConventions(ITypeNameSerializer typeNameSerializer) : base(typeNameSerializer)
     {
-      public MyConventions(ITypeNameSerializer typeNameSerializer) : base(typeNameSerializer)
-      {
-        ErrorQueueNamingConvention = messageInfo => "MyErrorQueue" ;
-      }
+        ErrorQueueNamingConvention = messageInfo => "MyErrorQueue";
     }
-
+}
 ```
+
+* Register custom naming conventions in EasyNetQ v8.x:
+```c#
+var serviceCollection = new ServiceCollection();
+var connectionString = "host=localhost";
+
+serviceCollection.AddEasyNetQ(connectionString).UseSystemTextJson();
+
+serviceCollection.AddSingleton<IConventions>(sp =>
+{
+    var typeNameSerializer = sp.GetRequiredService<ITypeNameSerializer>();
+    return new MyConventions(typeNameSerializer);
+});
+
+using var provider = serviceCollection.BuildServiceProvider();
+var bus = provider.GetRequiredService<IBus>();
+```
+
+* Register custom naming conventions in EasyNetQ v7.x:
+```c#
 var bus = RabbitHutch.CreateBus(connectionString, services => services.Register<IConventions>(c => new MyConventions(c.Resolve<ITypeNameSerializer>())));
 ```
 
 See also:
 https://github.com/EasyNetQ/EasyNetQ/wiki/Replacing-EasyNetQ-Components
 
-
 ## Controlling queue name
 
 To control the name of a single queue, annotate the message class with `Queue` attribute:
 
-    [Queue("TestMessagesQueue", ExchangeName = "MyTestExchange")]
-    public class TestMessage
-    {
-	   public string Text { get; set; }
-    }
-	
-	// ...
-	
-	bus.Subscribe<TestMessage>(string.Empty, msg => Console.WriteLine(msg.Text));
+```c#
+[Queue("TestMessagesQueue", ExchangeName = "MyTestExchange")]
+public class TestMessage
+{
+    public string Text { get; set; }
+}
+
+// ...
+
+bus.Subscribe<TestMessage>(string.Empty, msg => Console.WriteLine(msg.Text));
+```
 
 Here we tell EasyNetQ to use TestMessagesQueue as a queue name, and MyTestExchange as an exchange name. Notice that subscriptionId passed to Subscribe method is empty. If you specify subscriptionId then it will be appended to the end and used as queue name.
 
