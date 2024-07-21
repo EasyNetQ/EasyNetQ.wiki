@@ -39,7 +39,7 @@ Respond takes a single argument, a `Func<TRequest, TResponse>`, that takes a req
 
 EasyNetQ also provides a RespondAsync method that takes a `Func<TRequest, Task<TResponse>>` delegate. This allows you to execute long-running IO-bound operations without blocking the EasyNetQ subscription handling loop.
 
-**For v8.x:**
+**For EasyNetQ v8.x:**
 
 ```c#
 static void Main(string[] args)
@@ -52,7 +52,7 @@ static void Main(string[] args)
     }
     // create the bus
     var serviceCollection = new ServiceCollection();
-    serviceCollection.AddEasyNetQ("host=localhost;").UseSystemTextJson();
+    serviceCollection.AddEasyNetQ("host=localhost");
 
     using ServiceProvider provider = serviceCollection.BuildServiceProvider();
     var bus = provider.GetRequiredService<IBus>();
@@ -75,7 +75,7 @@ static void Main(string[] args)
 }
 ```
 
-**For v7.x:**
+**For EasyNetQ v7.x:**
 
 ```c#
 static void Main(string[] args)
