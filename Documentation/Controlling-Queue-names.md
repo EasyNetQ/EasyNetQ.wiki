@@ -20,7 +20,7 @@ public class MyConventions : Conventions
 var serviceCollection = new ServiceCollection();
 var connectionString = "host=localhost";
 
-serviceCollection.AddEasyNetQ(connectionString).UseSystemTextJson();
+serviceCollection.AddEasyNetQ(connectionString);
 
 serviceCollection.AddSingleton<IConventions>(sp =>
 {
