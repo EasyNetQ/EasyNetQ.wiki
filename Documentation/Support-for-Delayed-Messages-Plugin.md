@@ -1,12 +1,27 @@
-> The RabbitMQ Delayed Message Plugin is still in experimental phase.<br/>
+> The RabbitMQ Delayed Message Plugin is still in the experimental phase.<br/>
 > You use it at your own risk.
 
 
-The [RabbitMQ Delayed Message Plugin](https://github.com/rabbitmq/rabbitmq-delayed-message-exchange/) adds new exchange type to RabbitMQ which allows to delay message delivery.
+The [RabbitMQ Delayed Message Plugin](https://github.com/rabbitmq/rabbitmq-delayed-message-exchange/) adds a new exchange type to RabbitMQ which allows to delay message delivery.
 
-EasyNetQ provides support for using that exchange by defining new scheduler type: `DelayedExchangeScheduler`. 
+EasyNetQ provides support for using that exchange by defining a new scheduler type: `DelayedExchangeScheduler`. 
 
-This allows you to use the same Future Publish interface as before. Below example shows how to publish a message which will get delivered in three months from now:
+This allows you to use the same Future Publish interface as before. The below example shows how to publish a message which will get delivered within three months from now:
+
+For EasyNetQ v8.x:
+```c#
+var serviceCollection = new ServiceCollection();
+serviceCollection.AddEasyNetQ("host=localhost").UseDelayedExchangeScheduler();
+
+using var provider = serviceCollection.BuildServiceProvider();
+var bus = provider.GetRequiredService<IBus>();
+
+var followUpCallMessage = new FollowUpCallMessage( .. );
+
+bus.Scheduler.FuturePublish(DateTime.UtcNow.AddMonths(3), followUpCallMessage);
+```
+
+For EasyNetQ v7.x:
 ```c#
 bus = RabbitHutch.CreateBus("host=localhost", x => x.EnableDelayedExchangeScheduler());
 
