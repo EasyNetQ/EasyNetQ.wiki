@@ -21,6 +21,8 @@ var followUpCallMessage = new FollowUpCallMessage( .. );
 bus.Scheduler.FuturePublish(DateTime.UtcNow.AddMonths(3), followUpCallMessage);
 ```
 
+The `UseDelayedExchangeScheduler` method instructs EasyNetQ to use a new scheduler that supports Delayed Message Exchanges. Then, retrieve the bus instance from the DI service provider. Next, the message is created and published with a delivery time set to three months. Note that `FuturePublish` uses UTC time.
+
 For EasyNetQ v7.x:
 ```c#
 bus = RabbitHutch.CreateBus("host=localhost", x => x.EnableDelayedExchangeScheduler());
@@ -30,7 +32,7 @@ var followUpCallMessage = new FollowUpCallMessage( .. );
 bus.Scheduler.FuturePublish(DateTime.UtcNow.AddMonths(3), followUpCallMessage);
 ```
 
-First line instructs EasyNetQ to use new scheduler which supports Delayed Message Exchanges. Next the message is created and published with delivery time set to three months. Note that FuturePublish uses UTC time.
+The first line instructs EasyNetQ to use a new scheduler that supports Delayed Message Exchanges. Next, the message is created and published with delivery time set to three months. Note that `FuturePublish` uses UTC time.
 
 DelayedExchangeScheduler requires **Delayed Message Plugin** to be installed.
 
