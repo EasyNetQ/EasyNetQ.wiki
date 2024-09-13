@@ -34,7 +34,7 @@ await bus.PubSub.PublishAsync(new MyMessage
         {
             // This only checks that the task is finished
             // IsCompleted will be true even for tasks in a faulted state
-            // we use if (task.IsCompleted && !task.IsFaulted) to check for success
+            // we use if (task.IsCompleted && !task.IsFaulted && !task.IsCanceled) to check for success 
             if (task.IsCompleted) 
             {
                 //Console.Out.WriteLine("{0} Completed", count);
