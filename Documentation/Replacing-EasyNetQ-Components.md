@@ -39,7 +39,7 @@ public interface IServiceProvider
 
 This allows you to access other services that EasyNetQ provides. If for example you wanted to replace the default serializer with your own implementation of ISerializer, and you wanted to construct it with a reference to the logger, you could do this:
 
-```chsarp
+```csharp
 var bus = RabbitHutch.CreateBus(connectionString, serviceRegister => 
     serviceRegister.Register<ISerializer>(
     serviceProvider => new MySerializer(serviceProvider.Resolve<IEasyNetQLogger>())));
