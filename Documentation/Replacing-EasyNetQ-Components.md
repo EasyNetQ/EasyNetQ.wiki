@@ -1,5 +1,66 @@
 EasyNetQ is a library composed of small components. When you write:
 
+## EasyNetQ v8.x
+
+In v8.x, EasyNetQ uses the standard Microsoft.Extensions.DependencyInjection abstractions. You can replace any component by registering your implementation with the service collection after calling `AddEasyNetQ`:
+
+```csharp
+var serviceCollection = new ServiceCollection();
+
+// First, register EasyNetQ services
+serviceCollection.AddEasyNetQ("host=localhost");
+
+// Then register your custom implementations
+serviceCollection.AddSingleton<ISerializer, MyCustomSerializer>();
+serviceCollection.AddSingleton<IConventions, MyCustomConventions>();
+
+using var provider = serviceCollection.BuildServiceProvider();
+var bus = provider.GetRequiredService<IBus>();
+```
+
+To see the complete list of components that make up the IBus instance, and how they are assembled, take a look at the [ServiceCollectionExtensions](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/ServiceCollectionExtensions.cs) class.
+
+You can access services via the IServiceProvider:
+
+```csharp
+var serializer = provider.GetRequiredService<ISerializer>();
+```
+
+### Replacing components with custom implementations
+
+Here's an example of replacing the default serializer with a custom implementation:
+
+```csharp
+public class MyCustomSerializer : ISerializer
+{
+    public byte[] MessageToBytes<T>(T message) where T : class
+    {
+        // Custom serialization logic
+    }
+
+    public T BytesToMessage<T>(byte[] bytes) where T : class
+    {
+        // Custom deserialization logic
+    }
+}
+
+// Register it
+var serviceCollection = new ServiceCollection();
+serviceCollection.AddEasyNetQ("host=localhost");
+serviceCollection.AddSingleton<ISerializer, MyCustomSerializer>();
+
+using var provider = serviceCollection.BuildServiceProvider();
+var bus = provider.GetRequiredService<IBus>();
+```
+
+To use alternative DI containers that support Microsoft.Extensions.DependencyInjection abstractions, see [[Using Alternative DI Containers]].
+
+------
+
+## EasyNetQ v7.x
+
+When you write:
+
 ```csharp
 var bus = RabbitHutch.CreateBus("host=localhost");
 ```

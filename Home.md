@@ -4,6 +4,10 @@ Welcome to the EasyNetQ wiki
 
 ***
 
+**[[EasyNetQ v8 Migration Guide]]** - Migrating from v7.x to v8.x
+
+***
+
 **[[EasyNetQ Management API Documentation|Management-API-Introduction]]**
 
 ***

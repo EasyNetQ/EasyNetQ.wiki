@@ -4,6 +4,7 @@
 1. [[Introduction]]
 1. [[A Note on Versioning]]
 1. [[Installing EasyNetQ]]
+1. [[EasyNetQ v8 Migration Guide]]
 1. [[Connecting to RabbitMQ]]
 1. [[Connecting with SSL]]
 1. [[Logging]]
