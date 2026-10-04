@@ -30,3 +30,16 @@
 1. [[Replacing EasyNetQ Components]]
 1. [[Using Alternative DI Containers]]
 1. [[Enable Legacy Conventions]]
+
+**v9 (pre-release)**
+
+1. [[EasyNetQ v9 Overview]]
+1. [[EasyNetQ v9 Migration Guide]]
+1. [[Fluent Configuration v9.x]]
+1. [[Pipelines and Lifecycle v9.x]]
+1. [[Message Types and Interop v9.x]]
+1. [[Testing with the In-Memory Transport v9.x]]
+1. [[Native AOT v9.x]]
+1. [[Observability v9.x]]
+1. [[SignalR Backplane v9.x]]
+1. [[Allocation Benchmarks v9.x]]

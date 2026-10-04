@@ -4,6 +4,14 @@ Welcome to the EasyNetQ wiki
 
 ***
 
+**[[EasyNetQ v9 Overview]]** - What's new in v9 (pre-release), design direction and [[allocation benchmarks|Allocation Benchmarks v9.x]]
+
+***
+
+**[[EasyNetQ v9 Migration Guide]]** - Migrating from v8.x to v9.x
+
+***
+
 **[[EasyNetQ v8 Migration Guide]]** - Migrating from v7.x to v8.x
 
 ***
