@@ -68,7 +68,6 @@ v9 is built on a few rules. Each one is enforced by tests, not by review.
 - RabbitMQ hosts still use `DefaultRpc`. `TransportRpc` replaces it once it copies faulted requests to the error
   queue and resets non-durable reply subscriptions on reconnect.
 - `PubSub`, `SendReceive` and the scheduler are not yet fluent definitions.
-- The `netstandard2.0` build emits nullable-reference warnings; they have no functional impact.
 - Timings will be re-baselined on a quiet machine. So far, only the allocation numbers are authoritative.
 
 ## v9 pages
