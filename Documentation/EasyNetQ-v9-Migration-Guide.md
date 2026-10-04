@@ -173,6 +173,18 @@ These only matter if you construct them yourself (tests, fakes, custom registrat
 - `RabbitAdvancedBus` takes an `ITransport`; the confirmation-listener, dispatcher and consumer-factory parameters are gone.
 - `ConsumerHostedService` takes `ConsumerHostOptions`, `ConsumerHostStatus` and a logger.
 
+### Nullable annotations
+
+The public API now says where `null` is possible; nothing was renamed or removed, so code compiles, but projects
+with `<Nullable>enable</Nullable>` see new warnings where they dereference these without a check:
+
+- `MessageProperties`: the string properties and `Headers`.
+- Topology `arguments` (`Queue`, `Exchange`, `Binding` and the `IAdvancedBus` declare methods) and `.Arguments`.
+- Optional parameters defaulting to `null` (`ExchangeAttribute`, `QueueAttribute`, `AdvancedBusEventHandlers`,
+  `CreateChannelAsync(options)`), unset `ConnectionConfiguration` properties and events, and members that can return
+  `null` (`IMessage.GetBody()`, `QueueTypeConvention`, `ErrorQueueTypeConvention`).
+- `AsyncQueue<T>.TryDequeue` carries `[MaybeNullWhen(false)]`.
+
 ### Serializers
 
 - `IMessageSerializer` (generic, descriptor-based) is the primary interface. Existing `ISerializer` implementations,
