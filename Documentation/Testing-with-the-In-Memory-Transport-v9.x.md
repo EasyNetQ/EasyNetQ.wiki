@@ -45,6 +45,15 @@ In an application, keep the configuration in one method and call it with `AddEas
 production and `AddEasyNetQCore()` plus `InMemoryTransport` in tests. Typed RabbitMQ settings under `UseRabbitMq(...)`
 need the RabbitMQ transport; the generic `Consume`/`Publish` run on both.
 
+The 8.x `IBus` API (`PubSub`, `Rpc`, `SendReceive`, `Scheduler`, the `AutoSubscriber`) runs in memory too: keep
+`AddEasyNetQ(...)` and replace the transport.
+
+```c#
+services.AddEasyNetQ("host=localhost").AutoSubscribe("app");
+services.RemoveAll<ITransport>();
+services.AddSingleton<ITransport>(new InMemoryTransport());
+```
+
 ## How close to RabbitMQ it is
 
 - Topic, direct and fanout routing with AMQP pattern matching; server-named queues; redelivery on nack-requeue.
@@ -52,10 +61,13 @@ need the RabbitMQ transport; the generic `Consume`/`Publish` run on both.
 - A mandatory publish that reaches no queue throws `UnroutableMessageException`, as a returned message does on RabbitMQ
   (where `PublishReturnedException` derives from it).
 - Deleting a queue cancels its consumers (`LifecycleEvent.Cancelled`).
-- Request/response works through `TransportRpc`.
+- Request/response works through `TransportRpc`, and `IBus.Rpc` through `DefaultRpc`.
+- Message TTL (`x-message-ttl` and the per-message expiration) and dead-lettering of expired messages
+  (`x-dead-letter-exchange`, `x-dead-letter-routing-key`): the DLX + TTL scheduler (`FuturePublishAsync`) delivers
+  after the delay, and an expired request is never delivered.
 
 Share one `InMemoryBroker` between several `InMemoryTransport`s to simulate several services, or several servers of
 one service (the [[SignalR Backplane v9.x]] tests do this).
 
-Not simulated: broker policies, quorum/stream queue semantics, TTLs and dead-lettering, connection failures.
+Not simulated: broker policies, quorum/stream queue semantics, dead-lettering of rejected messages, connection failures.
 Integration tests against a real broker are still needed for those.

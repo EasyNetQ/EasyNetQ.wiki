@@ -4,6 +4,40 @@ From v0.7.1.30 EasyNetQ comes with a simple `AutoSubscriber`. You can use it to 
 
     using EasyNetQ.AutoSubscribe;
     
+## EasyNetQ v9.x
+
+v9 keeps the 8.x `AutoSubscriber` below, and adds a path without reflection that works under Native AOT. The source
+generator (shipped in `EasyNetQ.Core`) finds every `IConsume<T>`/`IConsumeAsync<T>` implementation at compile time and
+reads its `[AutoSubscriberConsumer]`, `[ForTopic]` and `[SubscriptionConfiguration]` values.
+
+```c#
+services.AddEasyNetQ("host=rabbitmq")
+    .UseSystemTextJson(AppJson.Default)
+    .AutoSubscribe("billing");
+
+public sealed class InvoiceConsumer(IInvoices invoices) : IConsumeAsync<OrderPlaced>
+{
+    [AutoSubscriberConsumer(SubscriptionId = "invoices")]
+    [ForTopic("order.eu")]
+    [SubscriptionConfiguration(PrefetchCount = 4)]
+    public Task ConsumeAsync(OrderPlaced message, CancellationToken cancellationToken) => invoices.CreateAsync(message, cancellationToken);
+}
+```
+
+- Subscriptions go through `bus.PubSub.SubscribeAsync` with the same rules as 8.x, so queue and exchange names do not
+  change: subscription id from `GenerateSubscriptionId` or `[AutoSubscriberConsumer]`, topics from `[ForTopic]`
+  (default `#`), `[SubscriptionConfiguration]` over `ConfigureSubscriptionConfiguration`.
+- Consumers are resolved from DI in a scope per message; the generator registers them as transient unless you
+  registered them yourself.
+- The subscriptions start in the background and retry with backoff, like fluent consumers (`ConsumerHost(...)`).
+  `IConsumerHostStatus` reports both, so readiness checks and `WaitForStartedAsync()` cover them.
+- `o => o.Configure = a => ...` customizes the `AutoSubscriber` (subscription ids, `ConfigureSubscriptionConfiguration`,
+  dispatcher); `o.Filter` picks which consumers to subscribe.
+- Without the hosted service: `await new AutoSubscriber(bus, provider, "billing").SubscribeAsync(EasyNetQ.Generated.<Assembly>.AutoSubscriberConsumers.All)`.
+- A consumer must be reachable from generated code: internal or public, and not generic. When you call `AutoSubscribe`,
+  warning `ENQGEN001` names any that are not.
+- `[SubscriptionConfiguration]` on the class applies when the method has none (both paths).
+
 ## EasyNetQ v8.x
 
 Lets define a simple consumer, handling three messages: `MessageA`, `MessageB` and `MessageC`.
