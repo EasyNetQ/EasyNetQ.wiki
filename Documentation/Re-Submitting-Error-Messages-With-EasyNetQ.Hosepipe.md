@@ -74,3 +74,64 @@ and it is possible that	duplicate messages could be created.
 Currently Hosepipe is only available as source code. You can find the project here:
 
 https://github.com/EasyNetQ/EasyNetQ/tree/master/Source/EasyNetQ.Hosepipe
+
+## EasyNetQ 9
+
+Hosepipe 9 is the same tool against the v9 error format, verified against RabbitMQ 4.3 quorum queues. It needs the
+fixes on the `v9/hosepipe-drill` branch: before them `insert`, `err` and `retry` returned before doing their work, and
+every command dumped the queue first, so `retry` overwrote the dump directory and republished nothing.
+
+### What v9 writes to the error queue
+
+A failed message is wrapped in an `Error` envelope, serialized with the bus serializer (System.Text.Json by default,
+PascalCase), with AMQP `type` `EasyNetQ.SystemMessages.Error, EasyNetQ.RabbitMQ`:
+
+```json
+{
+  "RoutingKey": "order.placed",
+  "Exchange": "orders",
+  "Queue": "billing.orders",
+  "Exception": "System.InvalidOperationException: ...full stack trace...",
+  "Message": "{\"Id\":42}",
+  "DateTime": "2026-10-05T15:50:13.4357656Z",
+  "BasicProperties": { "DeliveryMode": 2, "CorrelationId": "...", "Type": "orders.placed.v1", "Headers": { } }
+}
+```
+
+- The exception is in the body, not in the headers. Message bodies are not logged by default in v9 (event 601 is
+  opt-in), so the error queue is the place to read them.
+- `Message` is the original body as text. For binary bodies, configure `Base64ErrorMessageSerializer` in the app and
+  pass `b:true` to Hosepipe.
+- `retry` republishes `Message` with `BasicProperties` to the default exchange, routing key `Queue`: straight back to
+  the queue whose consumer failed, not to the original exchange.
+
+### Named error queues
+
+v9 apps usually name their error queue, `UseRabbitMq(r => r.ErrorQueue("billing.errors", q => q.Quorum()))`. Pass it
+with `q:`; without `q:`, `err` and `retry` use `EasyNetQ_Default_Error_Queue`.
+
+### Quorum error queues and the delivery limit
+
+RabbitMQ 4 gives quorum queues a delivery limit of 20 and counts every message returned to the queue, including the
+ones a non-destructive `dump`/`err` returns when its channel closes (the management UI's "Get messages" does the same).
+After 20 looks the messages are dropped. Hosepipe 9 prints a warning with the current `x-delivery-count` when that
+happens. Either:
+
+- take messages off the queue with `x:true` instead of looking repeatedly, or
+- declare the error queue with no limit: `ErrorQueue("billing.errors", q => q.Quorum().DeliveryLimit(-1))` for a new
+  queue, or a broker policy `{"delivery-limit": -1}` for an existing one (a redeclare with a changed argument fails).
+
+### Replaying an error queue
+
+```sh
+# 1. take the failed messages off the queue (x:true acks them), keep the files as the record
+EasyNetQ.Hosepipe err s:rabbitmq v:/ u:billing p:*** q:billing.errors o:./billing-errors x:true
+# 2. read the Exception field, fix the cause, deploy
+# 3. republish them to the queues they failed on
+EasyNetQ.Hosepipe retry s:rabbitmq v:/ u:billing p:*** q:billing.errors o:./billing-errors
+```
+
+Check that the error queue stays empty afterwards: a message that fails again lands there again. The connecting user
+needs read on the error queue and write on the default exchange for the target queues.
+
+Hosepipe 9 runs on .NET 10 as a regular (JIT) tool; it is not Native AOT yet (Newtonsoft.Json for the dump files).
