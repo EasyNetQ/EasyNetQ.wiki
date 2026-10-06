@@ -1,7 +1,7 @@
 # EasyNetQ v9 Migration Guide
 
-> **Pre-release.** v9 is available as `9.0.0-alpha.1`; details may change before 9.0. The canonical copy of this
-> guide lives in the repository: [docs/MIGRATION-9.md](https://github.com/EasyNetQ/EasyNetQ/blob/6bc73739/docs/MIGRATION-9.md).
+> **Pre-release.** v9 is available as `9.0.0-alpha.2`; details may change before 9.0. The canonical copy of this
+> guide lives in the repository: [docs/MIGRATION-9.md](https://github.com/EasyNetQ/EasyNetQ/blob/681753a0/docs/MIGRATION-9.md).
 
 This guide helps you migrate from EasyNetQ 8.x to 9.x. For what changed and why, see [[EasyNetQ v9 Overview]].
 
@@ -24,9 +24,9 @@ changed behavior. Everything new in v9 is opt-in; see [[EasyNetQ v9 Overview]].
 2. **Update the packages.** Every EasyNetQ package moves to the same 9.x version:
 
    ```xml
-   <PackageReference Include="EasyNetQ" Version="9.0.0-alpha.1" />
+   <PackageReference Include="EasyNetQ" Version="9.0.0-alpha.2" />
    <!-- only if you used it in 8.x -->
-   <PackageReference Include="EasyNetQ.Serialization.NewtonsoftJson" Version="9.0.0-alpha.1" />
+   <PackageReference Include="EasyNetQ.Serialization.NewtonsoftJson" Version="9.0.0-alpha.2" />
    ```
 
    `EasyNetQ` now bundles `EasyNetQ.Core` (transport-agnostic) and `EasyNetQ.RabbitMQ`; keep referencing `EasyNetQ`.

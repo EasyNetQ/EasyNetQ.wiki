@@ -7,7 +7,7 @@
 without a broker or a container.
 
 ```
-dotnet add package EasyNetQ.Transport.InMemory --version 9.0.0-alpha.1
+dotnet add package EasyNetQ.Transport.InMemory --version 9.0.0-alpha.2
 ```
 
 ```csharp
