@@ -1,7 +1,7 @@
 # EasyNetQ v9 Migration Guide
 
-> **Pre-release.** v9 is available as `9.0.0-alpha.2`; details may change before 9.0. The canonical copy of this
-> guide lives in the repository: [docs/MIGRATION-9.md](https://github.com/EasyNetQ/EasyNetQ/blob/681753a0/docs/MIGRATION-9.md).
+> **Pre-release.** v9 is available as `9.0.0-alpha.3`; details may change before 9.0. The canonical copy of this
+> guide lives in the repository: [docs/MIGRATION-9.md](https://github.com/EasyNetQ/EasyNetQ/blob/132ffc09/docs/MIGRATION-9.md).
 
 This guide helps you migrate from EasyNetQ 8.x to 9.x. For what changed and why, see [[EasyNetQ v9 Overview]].
 
@@ -24,9 +24,9 @@ changed behavior. Everything new in v9 is opt-in; see [[EasyNetQ v9 Overview]].
 2. **Update the packages.** Every EasyNetQ package moves to the same 9.x version:
 
    ```xml
-   <PackageReference Include="EasyNetQ" Version="9.0.0-alpha.2" />
+   <PackageReference Include="EasyNetQ" Version="9.0.0-alpha.3" />
    <!-- only if you used it in 8.x -->
-   <PackageReference Include="EasyNetQ.Serialization.NewtonsoftJson" Version="9.0.0-alpha.2" />
+   <PackageReference Include="EasyNetQ.Serialization.NewtonsoftJson" Version="9.0.0-alpha.3" />
    ```
 
    `EasyNetQ` now bundles `EasyNetQ.Core` (transport-agnostic) and `EasyNetQ.RabbitMQ`; keep referencing `EasyNetQ`.
@@ -178,12 +178,18 @@ These only matter if you construct them yourself (tests, fakes, custom registrat
 The public API now says where `null` is possible; nothing was renamed or removed, so code compiles, but projects
 with `<Nullable>enable</Nullable>` see new warnings where they dereference these without a check:
 
-- `MessageProperties`: the string properties and `Headers`.
+- `MessageProperties`: the string properties and `Headers`, whose values are `object?` (AMQP allows void field
+  values); `HeadersPresent` guarantees `Headers` is non-null.
+- `ISerializer.BytesToMessage` returns `object?` (a JSON `null` body, which 8.x publishers send for a null message), and
+  the non-generic `RequestAsync`/`SubscribeAsync` pass `object?` (a responder or publisher may send null).
 - Topology `arguments` (`Queue`, `Exchange`, `Binding` and the `IAdvancedBus` declare methods) and `.Arguments`.
-- Optional parameters defaulting to `null` (`ExchangeAttribute`, `QueueAttribute`, `AdvancedBusEventHandlers`,
-  `CreateChannelAsync(options)`), unset `ConnectionConfiguration` properties and events, and members that can return
-  `null` (`IMessage.GetBody()`, `QueueTypeConvention`, `ErrorQueueTypeConvention`).
-- `AsyncQueue<T>.TryDequeue` carries `[MaybeNullWhen(false)]`.
+- Optional parameters defaulting to `null` (the `exchangeType`/`type` of `ExchangeAttribute`/`QueueAttribute`,
+  `AdvancedBusEventHandlers`, `CreateChannelAsync(options)`), unset `ConnectionConfiguration` properties and events,
+  and members that can return `null` (`IMessage.GetBody()`, `QueueTypeConvention`, `ErrorQueueTypeConvention`).
+- `ExchangeAttribute.Name`/`QueueAttribute.Name` are `null` only when set through the parameterless constructor (the
+  convention picks the name); the `name` constructor parameter itself is non-nullable.
+- `Try*` methods (`AsyncQueue<T>.TryDequeue`, `IMessageTypeRegistry.TryGetByWireName`/`TryResolveWireName`, property bag
+  `TryGet`) carry `[MaybeNullWhen(false)]`.
 
 ### Serializers
 

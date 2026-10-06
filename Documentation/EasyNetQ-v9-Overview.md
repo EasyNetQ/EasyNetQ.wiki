@@ -1,6 +1,6 @@
 # EasyNetQ v9 Overview
 
-> **Pre-release.** `9.0.0-alpha.2` is on NuGet ([release notes](https://github.com/EasyNetQ/EasyNetQ/releases/tag/9.0.0-alpha.2)).
+> **Pre-release.** `9.0.0-alpha.3` is on NuGet ([release notes](https://github.com/EasyNetQ/EasyNetQ/releases/tag/9.0.0-alpha.3)).
 > Not for production yet; APIs may change before 9.0.
 
 v9 rewrites EasyNetQ's internals around one middleware pipeline, a transport abstraction and a source generator,
@@ -34,7 +34,7 @@ and keeps the `IBus` API that 8.x applications use. Upgrading: [[EasyNetQ v9 Mig
 Targets `netstandard2.0`, `net8.0`, `net9.0` and `net10.0`. Requires an SDK-style project and .NET SDK 9.0.300 or later.
 
 ```
-dotnet add package EasyNetQ --version 9.0.0-alpha.2
+dotnet add package EasyNetQ --version 9.0.0-alpha.3
 ```
 
 ## Design direction
