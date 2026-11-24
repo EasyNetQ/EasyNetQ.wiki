@@ -1,6 +1,6 @@
 # Allocation Benchmarks (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 v9 was built in phases, and every phase measured the hot paths against the 8.x baseline. This page summarizes those
 results. Raw BenchmarkDotNet output per phase is in the repository under

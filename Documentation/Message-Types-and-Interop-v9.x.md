@@ -1,6 +1,6 @@
 # Message Types and Interop (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 Every message carries a **wire name** in the AMQP `type` property; consumers use it to pick a handler. By default
 it is the 8.x name (`Namespace.Type, Assembly`), so v8 and v9 services interoperate unchanged.

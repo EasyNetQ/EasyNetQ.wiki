@@ -64,4 +64,4 @@ Exchange: EasyNetQ.Tests.TestPerformanceMessage, EasyNetQ.Tests.Common
 Queue: EasyNetQ.Tests.TestPerformanceMessage, EasyNetQ.Tests.Common_consumer
 ```
 
-There isn't only the comma difference, to see all the differences check both serializers [DefaultTypeNameSerializer >=v3](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/DefaultTypeNameSerializer.cs) and [LegacyTypeNameSerializer <=v2](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/LegacyTypeNameSerializer.cs)
+There isn't only the comma difference, to see all the differences check both serializers [DefaultTypeNameSerializer >=v3](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/DefaultTypeNameSerializer.cs) and [LegacyTypeNameSerializer <=v2](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/LegacyTypeNameSerializer.cs)

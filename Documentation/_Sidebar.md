@@ -31,7 +31,7 @@
 1. [[Using Alternative DI Containers]]
 1. [[Enable Legacy Conventions]]
 
-**v9 (pre-release)**
+**v9 (beta)**
 
 1. [[EasyNetQ v9 Overview]]
 1. [[EasyNetQ v9 Migration Guide]]

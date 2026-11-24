@@ -1,7 +1,8 @@
 # EasyNetQ v9 Overview
 
-> **Pre-release.** `9.0.0-alpha.3` is on NuGet ([release notes](https://github.com/EasyNetQ/EasyNetQ/releases/tag/9.0.0-alpha.3)).
-> Not for production yet; APIs may change before 9.0.
+> **Beta.** `9.0.0-beta.1` is on NuGet ([release notes](https://github.com/EasyNetQ/EasyNetQ/releases/tag/9.0.0-beta.1)).
+> 9.x is the main line on `master`; APIs may still change before 9.0. 8.x gets bug fixes on the
+> [8.x branch](https://github.com/EasyNetQ/EasyNetQ/tree/8.x).
 
 v9 rewrites EasyNetQ's internals around one middleware pipeline, a transport abstraction and a source generator,
 and keeps the `IBus` API that 8.x applications use. Upgrading: [[EasyNetQ v9 Migration Guide]].
@@ -31,10 +32,10 @@ and keeps the `IBus` API that 8.x applications use. Upgrading: [[EasyNetQ v9 Mig
 | `EasyNetQ.Serialization.NewtonsoftJson` | Newtonsoft.Json serializer |
 | `EasyNetQ.AspNetCore.SignalR` | SignalR backplane |
 
-Targets `netstandard2.0`, `net8.0`, `net9.0` and `net10.0`. Requires an SDK-style project and .NET SDK 9.0.300 or later.
+Targets `netstandard2.0` and `net10.0`. Requires an SDK-style project and .NET SDK 9.0.300 or later.
 
 ```
-dotnet add package EasyNetQ --version 9.0.0-alpha.3
+dotnet add package EasyNetQ --version 9.0.0-beta.1
 ```
 
 ## Design direction

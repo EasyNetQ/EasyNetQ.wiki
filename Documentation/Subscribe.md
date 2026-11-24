@@ -49,7 +49,7 @@ await bus.PubSub.SubscribeAsync<MyMessage>("subscribe_async_test", message =>
 
 ### Cancelling subscriptions
 
-All the subscribe methods return an [ISubscriptionResult](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/ISubscriptionResult.cs). It contains properties that describe the `IExchange` and `IQueue` used by the underlying [IConsumer](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/Consumer/IConsumer.cs), these can be further manipulated using the advanced API `IAdvancedBus` if required.
+All the subscribe methods return an [ISubscriptionResult](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/ISubscriptionResult.cs). It contains properties that describe the `IExchange` and `IQueue` used by the underlying [IConsumer](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/Consumer/IConsumer.cs), these can be further manipulated using the advanced API `IAdvancedBus` if required.
 
 You can cancel a subscriber at any time by calling Dispose on the `ISubscriptionResult` instance or on its `ConsumerCancellation` property:
 
@@ -131,7 +131,7 @@ _bus.SubscribeAsync<MessageType>("Queue_Identifier",
 
 ## Cancelling subscriptions
 
-All the subscribe methods return an [ISubscriptionResult](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/ISubscriptionResult.cs). It contains properties that describe the `IExchange` and `IQueue` used by the underlying [IConsumer](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/Consumer/IConsumer.cs), these can be further manipulated using the advanced API `IAdvancedBus` if required.
+All the subscribe methods return an [ISubscriptionResult](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/ISubscriptionResult.cs). It contains properties that describe the `IExchange` and `IQueue` used by the underlying [IConsumer](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/Consumer/IConsumer.cs), these can be further manipulated using the advanced API `IAdvancedBus` if required.
 
 You can cancel a subscriber at any time by calling Dispose on the `ISubscriptionResult` instance or on its `ConsumerCancellation` property:
 

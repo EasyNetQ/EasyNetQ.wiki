@@ -1,6 +1,6 @@
 # Native AOT (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 A default v9 application publishes with `PublishAot` and **zero** trim/AOT warnings. CI enforces this for the
 sample in the repository and for a consumer project built against the packed NuGet packages.

@@ -1,6 +1,6 @@
 # Fluent Configuration (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 v9 lets you declare consumers, queues, exchanges and publish routes once, at startup, next to `AddEasyNetQ(...)`. The
 `IBus` API from 8.x keeps working alongside it; use whichever fits.

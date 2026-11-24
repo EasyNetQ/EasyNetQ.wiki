@@ -18,7 +18,7 @@ using var provider = serviceCollection.BuildServiceProvider();
 var bus = provider.GetRequiredService<IBus>();
 ```
 
-To see the complete list of components that make up the IBus instance, and how they are assembled, take a look at the [ServiceCollectionExtensions](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/ServiceCollectionExtensions.cs) class.
+To see the complete list of components that make up the IBus instance, and how they are assembled, take a look at the [ServiceCollectionExtensions](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/ServiceCollectionExtensions.cs) class.
 
 You can access services via the IServiceProvider:
 
@@ -65,7 +65,7 @@ When you write:
 var bus = RabbitHutch.CreateBus("host=localhost");
 ```
 
-... the static method CreateBus assembles these components using a [tiny internal IoC container](../blob/master/Source/EasyNetQ/DI/DefaultServiceContainer.cs). An overload of the CreateBus method allows you to access the component registration so that you can provide your own versions of any of the EasyNetQ dependencies. The signature looks like this:
+... the static method CreateBus assembles these components using a [tiny internal IoC container](../blob/8.x/Source/EasyNetQ/DI/DefaultServiceContainer.cs). An overload of the CreateBus method allows you to access the component registration so that you can provide your own versions of any of the EasyNetQ dependencies. The signature looks like this:
 
 ```csharp
 public static IBus CreateBus(string connectionString, Action<IServiceRegister> registerServices)
@@ -108,7 +108,7 @@ var bus = RabbitHutch.CreateBus(connectionString, serviceRegister =>
 
 Note that we have to use an explicit type parameter on the Register method so that the internal IoC container knows which service we are replacing.
 
-To see the complete list of components that make up the IBus instance, and how they are assembled, take a look at the [ComponentRegistration](../blob/master/Source/EasyNetQ/DI/DefaultServicesRegistration.cs) class.
+To see the complete list of components that make up the IBus instance, and how they are assembled, take a look at the [ComponentRegistration](../blob/8.x/Source/EasyNetQ/DI/DefaultServicesRegistration.cs) class.
 
 You can access the container via the IAdvancedBus's Container property. This allows you to access internal components:
 

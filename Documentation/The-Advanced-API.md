@@ -2,7 +2,7 @@ EasyNetQ's mission is to provide the simplest possible API for RabbitMQ based me
 
 For some scenarios it's useful to be able to configure your own exchange-binding-queue topology; the advanced EasyNetQ API allows you to do that. The advanced API assumes a good understanding of AMQP.
 
-The advanced API is implemented with the [IAdvancedBus](https://github.com/mikehadlow/EasyNetQ/blob/master/Source/EasyNetQ/IAdvancedBus.cs) interface. An instance of this interface can be accessed via the Advanced property of IBus:
+The advanced API is implemented with the [IAdvancedBus](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/IAdvancedBus.cs) interface. An instance of this interface can be accessed via the Advanced property of IBus:
 
 For EasyNetQ v8.x
 ```c#
@@ -154,7 +154,7 @@ var myMessage = new MyMessage {Text = "Hello from the publisher"};
 var message = new Message<MyMessage>(myMessage);
 ```
 
-The [Message<T>](https://github.com/mikehadlow/EasyNetQ/blob/master/Source/EasyNetQ/IMessage.cs) class gives you access to the AMQP basic properties, for example:
+The [Message<T>](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/IMessage.cs) class gives you access to the AMQP basic properties, for example:
 ```c#
 message.Properties.AppId = "my_app_id";
 message.Properties.ReplyTo = "my_reply_queue";
@@ -351,9 +351,9 @@ EasyNetQ.EasyNetQInvalidMessageTypeException: Message type is incorrect. Expecte
 
 ## Events
 
-When instantiating an IBus through [RabbitHutch](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/RabbitHutch.cs), you can specify an [AdvancedBusEventHandlers](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/AdvancedBusEventHandlers.cs). This class contains an event handler property for each of the events that exist in [IAdvancedBus](https://github.com/mikehadlow/EasyNetQ/blob/master/Source/EasyNetQ/IAdvancedBus.cs) and provides a way to specify event handlers before the bus is instantiated.
+When instantiating an IBus through [RabbitHutch](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/RabbitHutch.cs), you can specify an [AdvancedBusEventHandlers](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/AdvancedBusEventHandlers.cs). This class contains an event handler property for each of the events that exist in [IAdvancedBus](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/IAdvancedBus.cs) and provides a way to specify event handlers before the bus is instantiated.
 
-It doesn't have to be used as it's still possible to add event handlers once the bus has been created. However, you have to use an [AdvancedBusEventHandlers](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/AdvancedBusEventHandlers.cs) with a `Connected` EventHandler if you want to be able to catch the first `Connected` event of [RabbitAdvancedBus](https://github.com/EasyNetQ/EasyNetQ/blob/master/Source/EasyNetQ/RabbitAdvancedBus.cs). This is due to the fact that the bus will attempt to connect once before its constructor returns, which will raise `RabbitAdvancedBus.OnConnected` if the connection attempt succeeded.
+It doesn't have to be used as it's still possible to add event handlers once the bus has been created. However, you have to use an [AdvancedBusEventHandlers](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/AdvancedBusEventHandlers.cs) with a `Connected` EventHandler if you want to be able to catch the first `Connected` event of [RabbitAdvancedBus](https://github.com/EasyNetQ/EasyNetQ/blob/8.x/Source/EasyNetQ/RabbitAdvancedBus.cs). This is due to the fact that the bus will attempt to connect once before its constructor returns, which will raise `RabbitAdvancedBus.OnConnected` if the connection attempt succeeded.
 
 For EasyNetQ v8.x
 ```c#

@@ -1,6 +1,6 @@
 # Observability (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 EasyNetQ emits OpenTelemetry traces and metrics from an `ActivitySource` and a `Meter`, both named `EasyNetQ`. They
 follow the OpenTelemetry messaging semantic conventions.

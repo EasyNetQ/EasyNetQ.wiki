@@ -1,6 +1,6 @@
 # Pipelines and Lifecycle (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 Everything in v9 runs through one middleware model. Publishing, consuming and connection lifecycle are pipelines
 of steps, and every built-in feature (serialization, error handling, interceptors) is a step you can insert

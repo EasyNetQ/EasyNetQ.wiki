@@ -1,13 +1,13 @@
 # Testing with the In-Memory Transport (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]].
+> v9 beta. Overview: [[EasyNetQ v9 Overview]].
 
 `EasyNetQ.Core` talks to the broker through `ITransport`. `EasyNetQ.RabbitMQ` implements it for RabbitMQ;
 `EasyNetQ.Transport.InMemory` implements it in-process, so tests run the real pipelines, serialization and handlers
 without a broker or a container.
 
 ```
-dotnet add package EasyNetQ.Transport.InMemory --version 9.0.0-alpha.3
+dotnet add package EasyNetQ.Transport.InMemory --version 9.0.0-beta.1
 ```
 
 ```csharp

@@ -1,6 +1,6 @@
 # SignalR Backplane (v9.x)
 
-> v9 pre-release. Overview: [[EasyNetQ v9 Overview]]. Package: `EasyNetQ.AspNetCore.SignalR`.
+> v9 beta. Overview: [[EasyNetQ v9 Overview]]. Package: `EasyNetQ.AspNetCore.SignalR`.
 
 A SignalR scale-out backplane on EasyNetQ: run several servers behind a load balancer and every hub send reaches
 every connected client, whichever server it is on. Same semantics as `Microsoft.AspNetCore.SignalR.StackExchangeRedis`,
